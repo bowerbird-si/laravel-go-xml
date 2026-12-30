@@ -2,12 +2,15 @@ package xml_test
 
 import (
 	"fmt"
-
 	"github.com/bowerbird-si/laravel-go-xml"
 )
 
-// The quick start: the README shows this example, and CI runs it.
 func Example() {
-	fmt.Println(xml.Version != "")
-	// Output: true
+	service := xml.NewService()
+	value, err := service.Expect(`<title xmlns="urn:book">Field notes</title>`, "{urn:book}title")
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(value)
+	// Output: Field notes
 }

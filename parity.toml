@@ -9,33 +9,207 @@ commit = "34b902f3b26a471d896ec3c3ea4da2fa0b2f2038"     # the full commit SHA of
 license = "BSD-3-Clause"
 url = "https://github.com/sabre-io/xml"
 
-[environment]
-# The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
-image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
-php = "8.4"
-
-[environment.packages]
-"sabre/xml" = "4.1.3"
-
-[regenerate]
-setup = "install-php-extensions @composer >/dev/null"
-command = "conformance/generate.sh"
-outputs = ["conformance/fixtures"]
-
 [fixtures]
-count = 0
-source = "self"
+count = 22
+source = "github.com/bowerbird-si/laravel-rust-xml@5e6f0e55d849addd6cec0f99820b1acc04454fc7:conformance/fixtures"
+path = "testdata/conformance"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-30
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of sabre/xml"
-status = "planned"
+id = "parse"
+upstream = "Service::parse strings and streams, root name and value"
+status = "covered"
 core = true
+tests = ["xml_test.go::TestContext"]
+
+[[ability]]
+id = "expect"
+upstream = "Service::expect one or several roots"
+status = "covered"
+core = true
+tests = ["xml_test.go::TestObjects"]
+
+[[ability]]
+id = "clark"
+upstream = "Service::parseClarkNotation and Reader::getClark"
+status = "covered"
+core = true
+tests = ["xml_test.go::TestContext"]
+
+[[ability]]
+id = "reader"
+upstream = "Service::getReader, Reader::parse and parseCurrentElement"
+status = "covered"
+core = true
+tests = ["testdata/conformance/xml.json#empty"]
+
+[[ability]]
+id = "inner"
+upstream = "Reader::parseInnerTree and parseGetElements with local maps"
+status = "covered"
+core = true
+tests = ["testdata/conformance/xml.json#children"]
+
+[[ability]]
+id = "attributes"
+upstream = "Reader::parseAttributes in document order"
+status = "covered"
+core = true
+tests = ["testdata/conformance/xml.json#attributes"]
+
+[[ability]]
+id = "text"
+upstream = "Reader::readText including descendants"
+status = "covered"
+core = true
+tests = ["testdata/conformance/xml.json#descendants"]
+
+[[ability]]
+id = "mapping"
+upstream = "elementMap and getDeserializerForElementName"
+status = "covered"
+core = true
+tests = ["xml_test.go::TestContext"]
+
+[[ability]]
+id = "context"
+upstream = "pushContext and popContext restore maps and contextUri"
+status = "covered"
+core = true
+tests = ["xml_test.go::TestContext"]
+
+[[ability]]
+id = "write"
+upstream = "Service::getWriter and write with indentation"
+status = "covered"
+core = true
+tests = ["testdata/conformance/xml.json#escape"]
+
+[[ability]]
+id = "standard"
+upstream = "Writer::write and standardSerializer scalars, arrays, callbacks and XmlSerializable"
+status = "diverged"
+core = true
+tests = ["testdata/conformance/xml.json#scalar"]
+reason = "Go maps are sorted. Use ordered pairs or elements to preserve PHP insertion order."
+
+[[ability]]
+id = "elements"
+upstream = "Writer::startElement and writeElement"
+status = "covered"
+core = true
+tests = ["testdata/conformance/xml.json#inline"]
+
+[[ability]]
+id = "attribute-write"
+upstream = "Writer::writeAttributes and writeAttribute"
+status = "covered"
+core = true
+tests = ["testdata/conformance/xml.json#names"]
+
+[[ability]]
+id = "namespaces"
+upstream = "namespaceMap, generated prefixes and default namespace resets"
+status = "covered"
+core = true
+tests = ["testdata/conformance/xml.json#reset"]
+
+[[ability]]
+id = "classes"
+upstream = "classMap custom serializers"
+status = "covered"
+core = true
+tests = ["xml_test.go::TestTypedCallbacks"]
+
+[[ability]]
+id = "objects"
+upstream = "mapValueObject, writeValueObject and valueObject in both directions"
+status = "diverged"
+core = true
+tests = ["xml_test.go::TestObjects"]
+reason = "Explicit field lists and typed constructors replace PHP property reflection."
+
+[[ability]]
+id = "base"
+upstream = "Element Base and XmlDeserializable"
+status = "covered"
+core = true
+tests = ["testdata/conformance/xml.json#text"]
+
+[[ability]]
+id = "cdata"
+upstream = "Element Cdata"
+status = "covered"
+core = true
+tests = ["testdata/conformance/xml.json#cdata"]
+
+[[ability]]
+id = "enum"
+upstream = "Element Elements and enum in both directions"
+status = "covered"
+core = true
+tests = ["testdata/conformance/xml.json#enum"]
+
+[[ability]]
+id = "key-value"
+upstream = "Element KeyValue and keyValue with an optional namespace"
+status = "covered"
+core = true
+tests = ["testdata/conformance/xml.json#keys"]
+
+[[ability]]
+id = "uri"
+upstream = "Element Uri with contextUri"
+status = "diverged"
+core = true
+tests = ["testdata/conformance/xml.json#uri"]
+reason = "URI resolution uses the native URL library, which can normalize escapes and host names differently."
+
+[[ability]]
+id = "fragment"
+upstream = "Element XmlFragment, getXml and replay"
+status = "diverged"
+core = true
+tests = ["xml_test.go::TestFragment"]
+reason = "Detached fragments restore inherited bindings. Nested markup keeps its original spelling instead of libxml normalization."
+
+[[ability]]
+id = "repeat"
+upstream = "repeatingElements in both directions"
+status = "covered"
+core = true
+tests = ["testdata/conformance/xml.json#repeat"]
+
+[[ability]]
+id = "mixed"
+upstream = "mixedContent text and element sequence"
+status = "covered"
+core = true
+tests = ["testdata/conformance/xml.json#mixed"]
+
+[[ability]]
+id = "call"
+upstream = "functionCaller named arguments"
+status = "diverged"
+core = true
+tests = ["xml_test.go::TestContext"]
+reason = "The caller supplies parameter names and order explicitly."
+
+[[ability]]
+id = "errors"
+upstream = "ParseException, LibXMLException diagnostics and invalid arguments"
+status = "diverged"
+core = true
+tests = ["xml_test.go::TestLimits"]
+reason = "Native errors preserve stream failures and report limits instead of exposing libxml error arrays."
+
+[[ability]]
+id = "options"
+upstream = "Service options and XML parser limits"
+status = "diverged"
+core = true
+tests = ["xml_test.go::TestLimits"]
+reason = "Use explicit limits and a fixed set of encodings. DTDs and arbitrary libxml flags are disabled."

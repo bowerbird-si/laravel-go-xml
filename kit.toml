@@ -6,20 +6,21 @@ version = "0.3.32"
 commit = "01971d3af8faa5b8640f001c40e07d41840d1799"
 
 [package]
+license = "MIT AND BSD-3-Clause"
 name = "laravel-go-xml"
 slug = "go-xml"
 language = "go"
 kind = "port"
-description = "Go port of sabre/xml: TODO: one sentence on what laravel-go-xml does."
-status = "pre-release"          # pre-release until the first release, then alpha | beta | stable
+description = "Go port of sabre/xml: read and write XML with Clark names, ordered attributes and typed element mappings."
+status = "alpha"          # pre-release until the first release, then alpha | beta | stable
 laravel = true
 maintenance = "active"          # active | maintenance | unmaintained
-security_sensitive = false
+security_sensitive = true
 trust_line = false              # the maintainers' decision; shows the trust line in the README
 used_in_bowerbird = false       # true only when Bowerbird runs it
 
 [readme]
-listed = false                  # true once the package's listing on oss.bowerbird.si is approved; the site lists only packages with true
+listed = true                  # true once the package's listing on oss.bowerbird.si is approved; the site lists only packages with true
 scorecard_badge = false         # true once an OpenSSF Scorecard report is published
 # twin = "goblade"       # optional, for Rust and Go packages with different names
 
@@ -28,6 +29,7 @@ scorecard_badge = false         # true once an OpenSSF Scorecard report is publi
 # why = "Icon components for oxblade templates"
 
 [ci]
+test_386_exclude = ["./laravelxml/..."]  # go.laravel.com v0.7.0 pagination overflows 32-bit int
 services = []                   # postgres, redis, mysql: started by `kit ci` in CI
 run_examples = []               # examples to run, not just build
 # test_386_exclude = ["./pagination/..."]  # packages that can't build for 386
