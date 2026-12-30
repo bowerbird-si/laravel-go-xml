@@ -93,11 +93,13 @@ type scope struct {
 
 // PushContext saves the maps and URI before a local override.
 func (s *scope) PushContext() {
-	c := s.Context
+	s.stack = append(s.stack, s.clone())
+}
+func (c Context) clone() Context {
 	c.ClassMap = maps.Clone(c.ClassMap)
 	c.ElementMap = maps.Clone(c.ElementMap)
 	c.NamespaceMap = slices.Clone(c.NamespaceMap)
-	s.stack = append(s.stack, c)
+	return c
 }
 
 // PopContext restores a saved context.
@@ -137,13 +139,13 @@ func clark(n string) string {
 	return "{}" + n
 }
 
-// GetReader validates a complete document before dispatching callbacks.
+// GetReader validates a complete document before dispatching callbacks. The reader has its own copy of the maps.
 func (s Service) GetReader(data string) (*Reader, error) {
 	n, e := parse(data, s.Limits.defaults())
 	if e != nil {
 		return nil, e
 	}
-	return &Reader{scope: &scope{Context: s.Context}, n: n}, nil
+	return &Reader{scope: &scope{Context: s.clone()}, n: n}, nil
 }
 
 // Parse returns the root value. GetReader followed by Parse also gives its name and attributes.

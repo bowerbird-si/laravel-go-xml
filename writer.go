@@ -57,7 +57,7 @@ func valid(s string) bool {
 
 // GetWriter returns a compact writer without a declaration.
 func (s Service) GetWriter() *Writer {
-	w := &Writer{scope: &scope{Context: s.Context}, known: map[string]string{}, generated: map[string]string{}, used: map[string]bool{}}
+	w := &Writer{scope: &scope{Context: s.clone()}, known: map[string]string{}, generated: map[string]string{}, used: map[string]bool{}}
 	w.index()
 	return w
 }

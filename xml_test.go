@@ -137,3 +137,52 @@ func TestTypedCallbacks(t *testing.T) {
 		t.Fatal(out, e)
 	}
 }
+
+func TestCallbackKeepsServiceMaps(t *testing.T) {
+	s := NewService()
+	s.ElementMap["r"] = func(r *Reader) (any, error) {
+		r.ElementMap["a"] = func(*Reader) (any, error) { return "mapped", nil }
+		return r.ParseInnerTree()
+	}
+	v, err := s.Parse("<r><a/></r>")
+	if err != nil || v.([]Element)[0].Value != "mapped" {
+		t.Fatal(v, err)
+	}
+	if len(s.ElementMap) != 1 {
+		t.Fatal("the callback changed the service")
+	}
+	w := s.GetWriter()
+	w.ClassMap["record"] = func(*Writer, any) error { return nil }
+	if len(s.ClassMap) != 0 {
+		t.Fatal("the writer changed the service")
+	}
+}
+
+func TestDeepRoundTrip(t *testing.T) {
+	data := `<a xmlns="">` + strings.Repeat("<a>", 127) + "x" + strings.Repeat("</a>", 128)
+	r, err := (Service{}).GetReader(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root, err := r.Parse()
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := (Service{Context: Context{NamespaceMap: Attributes{{"", ""}}}}).GetWriter()
+	if err = w.Write(root); err != nil || w.String() != data {
+		t.Fatal(w.String(), err)
+	}
+}
+
+func TestMalformedTags(t *testing.T) {
+	for _, x := range []string{"<a b=''c=''/>", "<:a/>", "<a :b=''/>", "<a></:a>", "<?xml vers='1.0'?><a/>", "<?xml version='1.0?><a/>", "<?xml version='1.0' encoding=''?><a/>", "<?xml version='1.0'encoding='utf-8'?><a/>"} {
+		if _, err := (Service{}).Parse(x); !errors.Is(err, ErrParse) {
+			t.Fatal(x, err)
+		}
+	}
+	for _, x := range []string{"<?xml version='1.0'?><a/>", "<?xml version = \"1.1\" encoding='UTF-8' standalone='yes' ?><a/>", "<?xml\n version='1.0'\tencoding='iso-8859-1'?><a>\xe9</a>", "<a b='>'\nc=''/>"} {
+		if _, err := (Service{}).Parse(x); err != nil {
+			t.Fatal(x, err)
+		}
+	}
+}

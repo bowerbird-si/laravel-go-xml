@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"regexp"
 	"strings"
 	"unicode/utf8"
 
@@ -38,15 +39,17 @@ type frame struct {
 	before map[string]string
 }
 
+var declaration = regexp.MustCompile(`^<\?xml\s+version\s*=\s*(?:"1\.[0-9]+"|'1\.[0-9]+')(?:\s+encoding\s*=\s*(?:"[A-Za-z][A-Za-z0-9._-]*"|'[A-Za-z][A-Za-z0-9._-]*'))?(?:\s+standalone\s*=\s*(?:"(?:yes|no)"|'(?:yes|no)'))?\s*$`)
+
 func decode(data string) (string, error) {
 	data = strings.TrimPrefix(data, "\xef\xbb\xbf")
 	if strings.HasPrefix(data, "\xff\xfe") || strings.HasPrefix(data, "\xfe\xff") {
 		return unicode.UTF16(unicode.BigEndian, unicode.ExpectBOM).NewDecoder().String(data)
 	}
-	if strings.HasPrefix(data, "<?xml ") {
+	if strings.HasPrefix(data, "<?xml") && len(data) > 5 && strings.IndexByte(" \t\r\n", data[5]) >= 0 {
 		decl, _, ok := strings.Cut(data, "?>")
-		if !ok {
-			return "", ErrParse
+		if !ok || !declaration.MatchString(decl) {
+			return "", fmt.Errorf("%w: invalid XML declaration", ErrParse)
 		}
 		if _, rest, ok := strings.Cut(decl, "encoding"); ok {
 			rest = strings.TrimLeft(rest, " \t\r\n=")
@@ -263,6 +266,9 @@ func prepare(data string, maxAttrs int) (string, error) {
 			if quote != 0 {
 				if c == quote {
 					quote = 0
+					if i < len(data) && strings.IndexByte(" \n\t/>?", data[i]) < 0 {
+						return "", fmt.Errorf("%w: missing space between attributes", ErrParse)
+					}
 				} else if c == '\n' || c == '\t' {
 					if changed == nil {
 						changed = []byte(data)
