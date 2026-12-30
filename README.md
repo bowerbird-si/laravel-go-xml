@@ -74,6 +74,9 @@ See the [guide](https://github.com/bowerbird-si/laravel-go-xml/blob/main/docs/in
 <!-- /kit:counts -->
 
 <!-- kit:related -->
+## Related packages
+
+- [`laravel-rust-xml`](https://github.com/bowerbird-si/laravel-rust-xml): the Rust version of this package.
 <!-- /kit:related -->
 
 ## Contributing
